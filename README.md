@@ -10,7 +10,8 @@ SunCalc3
 
 SunCalc3 is an enhanced fork of [SunCalc](https://github.com/mourner/suncalc),
 the BSD-licensed JavaScript library created by [Vladimir Agafonkin](http://agafonkin.com/en)
-([@mourner](https://github.com/mourner)) as part of the [SunCalc.net project](http://suncalc.net).
+([@mourner](https://github.com/mourner)) as part of the [SunCalc.net project](http://suncalc.net),
+and reworked and enhanced by [@hypnos3](https://github.com/hypnos3).
 It calculates sun position, sunlight phases, moon position, and lunar phase for a given location and time.
 SunCalc3 extends the original API with additional sunlight-time calculations, richer result objects,
 and TypeScript definitions.
@@ -47,9 +48,10 @@ SunCalc3 is not a drop-in replacement for the original SunCalc API. The main dif
 
 | Original SunCalc | SunCalc3 |
 | --- | --- |
-| `SunCalc.getTimes(date, lat, lng, height, utcOffset)` | `SunCalc.getSunTimes(date, lat, lng, height, addDeprecated, inUTC)` |
+| `SunCalc.getTimes(date, lat, lng, height)` | `SunCalc.getSunTimes(date, lat, lng, height, addDeprecated, inUTC)` |
 | `sunrise`, `sunset`, `dawn`, `dusk`, `night`, `nightEnd`, `goldenHour`, `goldenHourEnd` | `sunriseStart`, `sunsetEnd`, `civilDawn`, `civilDusk`, `astronomicalDusk`, `astronomicalDawn`, `goldenHourDuskStart`, `goldenHourDawnEnd` |
-| Sunlight-time properties are `Date` values | Sunlight-time properties are objects; their `value` property is a `Date` |
+| Sunlight-time properties are `Date` values, or `null` when an event does not occur | Sunlight-time properties are objects with a `value` and a `valid` flag |
+| `azimuth` and `altitude` are in radians; azimuth is measured from south to west | `azimuth` and `altitude` are in radians; azimuth is measured from south to west |
 
 Legacy time names are omitted by default. Pass `true` as the fifth argument to
 `getSunTimes` (`addDeprecated`) to include the deprecated names for compatibility.
@@ -83,9 +85,15 @@ $ npm install suncalc3
 const SunCalc = require('suncalc3');
 ```
 
-To run the tests and enforce at least 80% statement, branch, function, and
-line coverage for `suncalc.js`, run `npm ci` followed by `npm run coverage`.
-CI runs this check on Node.js 22, 24, and 26.
+## Testing
+
+Dependabot auto-merge requires a merge queue on `master` with all three
+`test` matrix checks required. Configure the queue's merge method as squash.
+The queue tests each merge group against the current base before merging.
+
+Run `npm ci` followed by `npm run coverage` to enforce at least 80% statement,
+branch, function, and line coverage for `suncalc.js`. CI runs this check on
+Node.js 22, 24, and 26.
 
 ## Reference
 
@@ -174,7 +182,7 @@ These properties contains the sun times for these given times:
 
 SunBH is the angle of the sun below the horizon
 
-If `addDeprecated` is `true`, the object will include aliases for deprecated time names. This provides backwards compatibility with the original SunCalc API.
+If `addDeprecated` is `true`, the object will include aliases for deprecated time names. The result values still use SunCalc3's object format.
 
 | Property            | will equal to                                                            |
 | ------------------- | ------------------------------------------------------------------------ |

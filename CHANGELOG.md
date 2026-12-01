@@ -3,10 +3,10 @@
 ## Unreleased
 
 - Added an 80% test coverage gate for statements, branches, functions, and lines, running on Node.js 22, 24, and 26.
-- Updated development dependencies, including TypeScript, ESLint, and test tooling.
+- Updated development dependencies, including ESLint and test tooling; TypeScript remains on version 4.
 - Migrated ESLint configuration to flat config and updated CI to run on Node.js 22.
 - Updated GitHub Actions and restricted test workflow permissions to read-only contents access.
-- Added weekly Dependabot updates for npm and GitHub Actions, with auto-merge enabled for non-major dependency updates.
+- Added weekly Dependabot updates for npm and GitHub Actions, with merge-queue support for patch and minor updates.
 
 ## 2.0.5 — April 04, 2022
 
