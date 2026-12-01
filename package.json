@@ -38,6 +38,7 @@
   "types": "suncalc.d.ts",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "c8": "^12.0.0",
     "eslint": ">=8.12.0",
     "eslint-plugin-json": ">=3.1.0",
     "eslint-plugin-node": ">=11.1.0",
@@ -51,6 +52,7 @@
   "scripts": {
     "pretest": "eslint suncalc.js test.js",
     "test": "node test.js",
+    "coverage": "c8 --all --include=suncalc.js --check-coverage --lines 80 --functions 80 --branches 80 --statements 80 npm test",
     "prepublishOnly": "tsc && eslint suncalc.js test.js && npm test",
     "build": "tsc --build",
     "clean": "tsc --build --clean"
