@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added an 80% test coverage gate for statements, branches, functions, and lines, running on Node.js 22, 24, and 26.
 - Updated development dependencies, including TypeScript, ESLint, and test tooling.
 - Migrated ESLint configuration to flat config and updated CI to run on Node.js 22.
 - Updated GitHub Actions and restricted test workflow permissions to read-only contents access.
