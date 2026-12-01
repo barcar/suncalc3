@@ -19,7 +19,7 @@
 * @property {number} julian - The time as Julian calendar
 * @property {boolean} valid - indicates if the time is valid or not
 * @property {boolean} [deprecated] - indicates if the time is a deprecated time name
-* @property {string} [nameOrg] - if it is a deprecated name, the original property name
+* @property {number} [nameOrg] - if it is a deprecated name, the original position
 * @property {number} [posOrg] - if it is a deprecated name, the original position
 */
 
@@ -119,7 +119,6 @@
  * @property {('newMoon'|'waxingCrescentMoon'|'firstQuarterMoon'|'waxingGibbousMoon'|'fullMoon'|'waningGibbousMoon'|'thirdQuarterMoon'|'waningCrescentMoon')} id - id of the phase
  * @property {string} emoji - unicode symbol of the phase
  * @property {string} name - name of the phase
- * @property {string} id - phase name
  * @property {number} weight - weight of the phase
  * @property {string} css - a css value of the phase
  * @property {string} [nameAlt] - an alernate name (not used by this library)
@@ -157,8 +156,8 @@
 
 /**
  * @typedef {Object} IMoonTimes
- * @property {Date|NaN} rise - a Date object if the moon is rising on the given Date, otherwise NaN
- * @property {Date|NaN} set - a Date object if the moon is setting on the given Date, otherwise NaN
+ * @property {Date|number} rise - a Date object if the moon is rising on the given Date, otherwise NaN
+ * @property {Date|number} set - a Date object if the moon is setting on the given Date, otherwise NaN
  * @property {boolean} alwaysUp - is true if the moon never rises/sets and is always _above_ the horizon during the day
  * @property {boolean} alwaysDown - is true if the moon is always _below_ the horizon
  * @property {Date} [highest] - Date of the highest position, only avalílable if set and rise is not NaN
@@ -354,7 +353,7 @@
     /** sun times configuration
      * @type {Array.<ISunTimeNames>}
      */
-    const sunTimes = SunCalc.times = [
+    const sunTimes = [
         { angle: 6, riseName: 'goldenHourDawnEnd', setName: 'goldenHourDuskStart'}, // GOLDEN_HOUR_2
         { angle: -0.3, riseName: 'sunriseEnd', setName: 'sunsetStart'}, // SUNRISE_END
         { angle: -0.833, riseName: 'sunriseStart', setName: 'sunsetEnd'}, // SUNRISE
@@ -366,11 +365,12 @@
         { angle: -15, riseName: 'amateurDawn', setName: 'amateurDusk'},
         { angle: -18, riseName: 'astronomicalDawn', setName: 'astronomicalDusk'} // ASTRO_DAWN
     ];
+    SunCalc.times = sunTimes;
 
     /** alternate time names for backward compatibility
      * @type {Array.<[string, string]>}
     */
-    const suntimesDeprecated = SunCalc.timesDeprecated = [
+    const suntimesDeprecated = [
         ['dawn', 'civilDawn'],
         ['dusk', 'civilDusk'],
         ['nightEnd', 'astronomicalDawn'],
@@ -382,6 +382,7 @@
         ['goldenHourEnd', 'goldenHourDawnEnd'],
         ['goldenHourStart', 'goldenHourDuskStart']
     ];
+    SunCalc.timesDeprecated = suntimesDeprecated;
 
     /** adds a custom time to the times config
      * @param {number} angleAltitude - angle of Altitude/elevation above the horizont of the sun in degrees
@@ -573,6 +574,7 @@
         const noonVal = fromJulianDay(Jnoon);
         const nadirVal = fromJulianDay(Jnoon + 0.5);
 
+        /** @type {Record<string, ISunTimeDef>} */
         const result = {
             solarNoon: {
                 value: new Date(noonVal),
@@ -646,8 +648,7 @@
                 result[time[0]].pos = -2;
             }
         }
-        // @ts-ignore
-        return result;
+        return /** @type {ISunTimeList} */ (result);
     };
 
     /**
@@ -1082,7 +1083,7 @@
 
         const hc = 0.133 * rad;
         let h0 = SunCalc.getMoonPosition(dateValue, lat, lng).altitude - hc;
-        let rise; let set; let ye; let d; let roots; let x1; let x2; let dx;
+        let rise; let set; let ye = NaN;
 
         // go in 2-hour chunks, each time seeing if a 3-point quadratic curve crosses zero (which means rise or set)
         for (let i = 1; i <= 26; i += 2) {
@@ -1093,13 +1094,13 @@
             const b = (h2 - h0) / 2;
             const xe = -b / (2 * a);
             ye = (a * xe + b) * xe + h1;
-            d = b * b - 4 * a * h1;
-            roots = 0;
+            const d = b * b - 4 * a * h1;
 
             if (d >= 0) {
-                dx = Math.sqrt(d) / (Math.abs(a) * 2);
-                x1 = xe - dx;
-                x2 = xe + dx;
+                const dx = Math.sqrt(d) / (Math.abs(a) * 2);
+                let x1 = xe - dx;
+                const x2 = xe + dx;
+                let roots = 0;
                 if (Math.abs(x1) <= 1) {
                     roots++;
                 }
@@ -1111,17 +1112,17 @@
                 if (x1 < -1) {
                     x1 = x2;
                 }
-            }
 
-            if (roots === 1) {
-                if (h0 < 0) {
-                    rise = i + x1;
-                } else {
-                    set = i + x1;
+                if (roots === 1) {
+                    if (h0 < 0) {
+                        rise = i + x1;
+                    } else {
+                        set = i + x1;
+                    }
+                } else if (roots === 2) {
+                    rise = i + (ye < 0 ? x2 : x1);
+                    set = i + (ye < 0 ? x1 : x2);
                 }
-            } else if (roots === 2) {
-                rise = i + (ye < 0 ? x2 : x1);
-                set = i + (ye < 0 ? x1 : x2);
             }
 
             if (rise && set) {

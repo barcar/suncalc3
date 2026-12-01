@@ -95,6 +95,9 @@ Run `npm ci` followed by `npm run coverage` to enforce at least 80% statement,
 branch, function, and line coverage for `suncalc.js`. CI runs this check on
 Node.js 22, 24, and 26.
 
+Run `npm run build` to type-check with TypeScript 7 and emit declarations with
+TypeScript 4 for compatibility with older TypeScript consumers.
+
 ## Reference
 
 ### Sunlight times
@@ -211,7 +214,7 @@ Each of the properties will be an object with the following properties:
 * @property {number} julian - The time as Julian calendar
 * @property {boolean} valid - indicates if the time is valid or not
 * @property {boolean} [deprecated] - indicates if the time is a deprecated time name
-* @property {string} [nameOrg] - if it is a deprecated name, the original property name
+* @property {number} [nameOrg] - if it is a deprecated name, the original position
 * @property {number} [posOrg] - if it is a deprecated name, the original position
 */
 ```
@@ -511,8 +514,8 @@ Returns an object with the following properties:
 ```javascript
 /**
  * @typedef {Object} IMoonTimes
- * @property {Date|NaN} rise - a Date object if the moon is rising on the given Date, otherwise NaN
- * @property {Date|NaN} set - a Date object if the moon is setting on the given Date, otherwise NaN
+ * @property {Date|number} rise - a Date object if the moon is rising on the given Date, otherwise NaN
+ * @property {Date|number} set - a Date object if the moon is setting on the given Date, otherwise NaN
  * @property {boolean} alwaysUp - is true if the moon never rises/sets and is always _above_ the horizon during the day
  * @property {boolean} alwaysDown - is true if the moon is always _below_ the horizon
  */

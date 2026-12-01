@@ -6,8 +6,14 @@
  * @return {ISunPosition} result object of sun-position
 */
 export function getPosition(dateValue: number | Date, lat: number, lng: number): ISunPosition;
-export var times: Array<ISunTimeNames>;
-export var timesDeprecated: Array<[string, string]>;
+/** sun times configuration
+ * @type {Array.<ISunTimeNames>}
+ */
+declare const sunTimes: Array<ISunTimeNames>;
+/** alternate time names for backward compatibility
+ * @type {Array.<[string, string]>}
+*/
+declare const suntimesDeprecated: Array<[string, string]>;
 /** adds a custom time to the times config
  * @param {number} angleAltitude - angle of Altitude/elevation above the horizont of the sun in degrees
  * @param {string} riseName - name of sun rise (morning name)
@@ -155,9 +161,9 @@ export type ISunTimeDef = {
      */
     deprecated?: boolean;
     /**
-     * - if it is a deprecated name, the original property name
+     * - if it is a deprecated name, the original position
      */
-    nameOrg?: string;
+    nameOrg?: number;
     /**
      * - if it is a deprecated name, the original position
      */
@@ -532,4 +538,5 @@ export type IMoonTimes = {
      */
     highest?: Date;
 };
+export { sunTimes as times, suntimesDeprecated as timesDeprecated };
 //# sourceMappingURL=suncalc.d.ts.map

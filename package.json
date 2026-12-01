@@ -44,7 +44,14 @@
     "eslint-plugin-node": ">=11.1.0",
     "globals": "^17.15.0",
     "tape": "^5.5.2",
-    "typescript": "^4.6.3"
+    "typescript": "^7.0.2",
+    "typescript-legacy": "npm:typescript@^4.9.5"
+  },
+  "overrides": {
+    "test-exclude": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.5"
+    }
   },
   "files": [
     "suncalc.js",
@@ -55,9 +62,10 @@
     "pretest": "eslint suncalc.js test.js",
     "test": "node test.js",
     "coverage": "c8 --all --include=suncalc.js --check-coverage --lines 80 --functions 80 --branches 80 --statements 80 npm test",
-    "prepublishOnly": "tsc && eslint suncalc.js test.js && npm test",
-    "build": "tsc --build",
-    "clean": "tsc --build --clean"
+    "prepublishOnly": "npm run build && npm test",
+    "build": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript-legacy/bin/tsc --build --force && npm run test:types",
+    "test:types": "node node_modules/typescript-legacy/bin/tsc --noEmit --module commonjs --moduleResolution node --target es2022 test-types.ts && node node_modules/typescript/bin/tsc --ignoreConfig --noEmit --module nodenext --moduleResolution nodenext --target es2022 test-types.ts",
+    "clean": "node node_modules/typescript-legacy/bin/tsc --build --clean"
   },
   "jshintConfig": {
     "quotmark": "single",

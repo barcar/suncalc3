@@ -224,6 +224,7 @@ t.test('custom sun times and deprecated aliases are validated and returned', t =
         const times = SunCalc.getSunTimes(date, lat, lng, 0, true, true);
         t.equal(times.customAlias.value.getTime(), times.sunriseStart.value.getTime(), 'alias has same time');
         t.equal(times.customAlias.deprecated, true, 'alias is marked deprecated');
+        t.equal(times.customAlias.nameOrg, times.sunriseStart.pos, 'alias records original position');
         t.ok(SunCalc.addTime(-Math.PI / 6, 'customAlias', 'customSet', 1, 2, false), 'adds radians time');
         t.notOk(SunCalc.timesDeprecated.some(alias => alias[0] === 'customAlias'), 'removes conflicting alias');
         const custom = SunCalc.getSunTimes(date, lat, lng, 0, false, true);
